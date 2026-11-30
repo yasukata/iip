@@ -3260,7 +3260,7 @@ static int iip_tcp_send(IIP_MEM_P w, IIP_TCP_CONN_P conn_id, IIP_PKT_P pkts[], I
  */
 static uint16_t ii_pb_tcp_hdr_len(II_PB_P pb_id)
 {
-	return ((II_PB(pb_id).tcp.flags >> 12) << 2);
+	return (uint16_t)(((uint32_t) II_PB(pb_id).tcp.flags >> 12) << 2);
 }
 
 /*@
