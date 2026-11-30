@@ -1938,6 +1938,10 @@ static enum iip_rc ii_ipv4_l4_input__csum_with_pseudo(II_PB_P pb_id, IIP_OPAQUE_
 					 */
 					for (i = 0; i < cnt; i++) {
 						buf_ptr[1 + i] = &tmp_buf[i * 0xffff];
+						/*@ assert buf_ptr[1 + i] == &tmp_buf[i * 0xffff]; */
+						/*@ assert \forall integer j; 0 <= j <= i ==> buf_ptr[1 + j] == &tmp_buf[j * 0xffff]; */
+						/*@ assert \forall integer j; 0 <= j <= i ==> \valid_read(buf_ptr[1 + j] + (0 .. len[1 + j] - 1)); */
+						/*@ assert \forall integer j; 0 <= j < 1 + i ==> \valid_read(buf_ptr[j] + (0 .. len[j] - 1)); */
 						if (ii_extract_ipv4_tot_len(&II_PB(pb_id).part_pkt[i].head[II_ETH_HDR_LEN]) < ii_extract_ipv4_hdr_len(&II_PB(pb_id).part_pkt[i].head[II_ETH_HDR_LEN])) {
 							IIP_OPS_ERROR_FATAL_SYS(); return IIP_ERR_FATAL_SYS;
 						}
