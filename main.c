@@ -1891,7 +1891,7 @@ static enum iip_rc ii_iov_total_len(uint16_t *buf_len, IIP_PKT_CNT_T cnt, IIP_PK
 }
 
 /*@
-	requires \valid(opaque);
+	requires \valid_read(opaque);
 	requires \valid_read(pb_id);
 	requires \separated(pb_id, opaque);
 	assigns \nothing;
