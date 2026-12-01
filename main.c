@@ -6969,17 +6969,18 @@ static enum iip_rc ii_ipv4_tcp_input__inner3_found(IIP_TCP_CONN_P conn_id, II_PB
 }
 
 /*@
+	requires \valid(opaque);
 	requires \valid(w);
 	requires \exists integer i; (0 <= i < (sizeof(w->pbs.array) / sizeof(w->pbs.array[0]))) && (&w->pbs.array[i] == pb_id);
 	requires \valid(conn_id_ret);
-	requires \separated(w, conn_id_ret);
+	requires \separated(w, conn_id_ret, opaque);
 	requires l4_hdr_off <= II_ETH_HDR_LEN + II_IPV4_HDR_LEN_MINIMAL + 40;
 	assigns *w;
 	assigns *conn_id_ret \from w;
 	ensures \result == IIP_ERR_OK ==> (*conn_id_ret == NULL) || (\exists integer i; (0 <= i < (sizeof(w->tcp_conns.array) / sizeof(w->tcp_conns.array[0]))) && (&w->tcp_conns.array[i] == *conn_id_ret));
  */
 static enum iip_rc ii_ipv4_tcp_input__inner3_has_syn(IIP_MEM_P w, IIP_TCP_CONN_P *conn_id_ret, II_PB_P pb_id,
-		uint32_t dst_ipv4_be, uint32_t src_ipv4_be, uint8_t l4_hdr_off)
+		uint32_t dst_ipv4_be, uint32_t src_ipv4_be, uint8_t l4_hdr_off, IIP_OPAQUE_P opaque)
 {
 	bool iip_ret_bool;
 	IIP_OPS_TCP_ACCEPT();
@@ -7017,6 +7018,9 @@ static enum iip_rc ii_ipv4_tcp_input__inner3_has_syn(IIP_MEM_P w, IIP_TCP_CONN_P
 	} else
 		*conn_id_ret = NULL;
 	return IIP_ERR_OK;
+	{ /* unused */
+		(void) opaque;
+	}
 }
 
 /*@
@@ -7052,9 +7056,10 @@ static enum iip_rc ii_ipv4_tcp_input__inner3_full(II_PB_P pb_id,
 }
 
 /*@
+	requires \valid(opaque);
 	requires \valid(w);
 	requires \valid(conn_id_p);
-	requires \separated(w, conn_id_p);
+	requires \separated(w, conn_id_p, opaque);
 	requires \exists integer i; (0 <= i < (sizeof(w->pbs.array) / sizeof(w->pbs.array[0]))) && (&w->pbs.array[i] == pb_id);
 	requires found ==> \exists integer i; (0 <= i < (sizeof(w->tcp_conns.array) / sizeof(w->tcp_conns.array[0]))) && (&w->tcp_conns.array[i] == *conn_id_p);
 	requires !found ==> *conn_id_p == NULL;
@@ -7064,7 +7069,7 @@ static enum iip_rc ii_ipv4_tcp_input__inner3_full(II_PB_P pb_id,
 	ensures \result == IIP_ERR_OK ==> (*conn_id_p == NULL) || (\exists integer i; (0 <= i < (sizeof(w->tcp_conns.array) / sizeof(w->tcp_conns.array[0]))) && (&w->tcp_conns.array[i] == *conn_id_p));
  */
 static enum iip_rc ii_ipv4_tcp_input__inner3_step1(IIP_MEM_P w, IIP_TCP_CONN_P *conn_id_p, II_PB_P pb_id,
-		uint32_t src_ipv4_be, uint32_t dst_ipv4_be, uint8_t l4_hdr_off, bool found)
+		uint32_t src_ipv4_be, uint32_t dst_ipv4_be, uint8_t l4_hdr_off, bool found, IIP_OPAQUE_P opaque)
 {
 	IIP_TCP_CONN_P conn_id = *conn_id_p;
 	/*@ assert (conn_id == NULL) || (\exists integer i; (0 <= i < (sizeof(w->tcp_conns.array) / sizeof(w->tcp_conns.array[0]))) && (&w->tcp_conns.array[i] == conn_id)); */
@@ -7093,7 +7098,7 @@ static enum iip_rc ii_ipv4_tcp_input__inner3_step1(IIP_MEM_P w, IIP_TCP_CONN_P *
 				IIP_TCP_CONN_P conn_id_ret;
 				{
 					enum iip_rc rc = ii_ipv4_tcp_input__inner3_has_syn(w, &conn_id_ret, pb_id,
-							dst_ipv4_be, src_ipv4_be, l4_hdr_off);
+							dst_ipv4_be, src_ipv4_be, l4_hdr_off, opaque);
 					if (IE_UNLIKELY(rc != IIP_ERR_OK))
 						return rc;
 				}
@@ -7181,7 +7186,7 @@ static enum iip_rc ii_ipv4_tcp_input__inner3(IIP_MEM_P w, II_PB_P pb_id,
 			}
 		}
 		{
-			enum iip_rc rc = ii_ipv4_tcp_input__inner3_step1(w, &conn_id, pb_id, src_ipv4_be, dst_ipv4_be, l4_hdr_off, found);
+			enum iip_rc rc = ii_ipv4_tcp_input__inner3_step1(w, &conn_id, pb_id, src_ipv4_be, dst_ipv4_be, l4_hdr_off, found, opaque);
 			if (rc != IIP_ERR_OK)
 				return rc;
 		}
@@ -7335,6 +7340,9 @@ static enum iip_rc ii_ipv4_udp_input(IIP_MEM_P w, II_PB_P pb_id, IIP_OPAQUE_P op
 		}
 	}
 	return IIP_ERR_OK;
+	{ /* unused */
+		(void) w;
+	}
 }
 
 /*@
@@ -8341,6 +8349,8 @@ static enum iip_rc ii_arp_input__ipv4_reply(IIP_MEM_P w, II_PB_P pb_id, IIP_OPAQ
 	}
 	{ /* unused */
 		(void) w;
+		(void) pb_id;
+		(void) opaque;
 	}
 }
 
